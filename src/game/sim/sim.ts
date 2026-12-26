@@ -279,7 +279,7 @@ export class Simulation {
   }
 
   get assets(): AssetBundle {
-    return this.assets;
+    return this.options.assets;
   }
 
   get playerPosition(): { x: number; y: number; z: number } {
