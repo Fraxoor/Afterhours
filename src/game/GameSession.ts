@@ -28,8 +28,10 @@ export class GameSession {
   }
 
   dispose(): void {
+    // Stop the loop and input only. The Simulation outlives a single effect
+    // mount (React StrictMode remounts effects in development), so the owner
+    // (App) owns its lifetime and disposes it on real unmount.
     cancelAnimationFrame(this.raf);
     this.input.dispose();
-    this.sim.dispose();
   }
 }
