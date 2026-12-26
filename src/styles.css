@@ -566,6 +566,30 @@ kbd {
   margin-top: 16px;
 }
 
+.error-details {
+  margin: 18px auto 0;
+  max-width: 640px;
+  text-align: left;
+  font-size: 12px;
+  color: rgba(253, 246, 233, 0.7);
+}
+
+.error-details summary {
+  cursor: pointer;
+}
+
+.error-details pre {
+  margin: 10px 0 0;
+  padding: 12px;
+  max-height: 240px;
+  overflow: auto;
+  border-radius: 10px;
+  background: rgba(253, 246, 233, 0.06);
+  font-size: 11px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
 /* ---------- Motion ---------- */
 
 @keyframes rise {

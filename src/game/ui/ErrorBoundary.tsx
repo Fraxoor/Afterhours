@@ -22,6 +22,10 @@ export class ErrorBoundary extends Component<Props, State> {
         <div className="fatal">
           <h2>AFTERHOURS hit a snag</h2>
           <p>{this.state.error.message}</p>
+          <details className="error-details">
+            <summary>Technical details</summary>
+            <pre>{this.state.error.stack ?? 'No stack available.'}</pre>
+          </details>
           <button type="button" onClick={() => window.location.reload()}>
             Reload
           </button>
