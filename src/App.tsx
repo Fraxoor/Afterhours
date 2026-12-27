@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { GameCanvas } from './game/rendering/GameCanvas';
 import { Simulation } from './game/sim/sim';
 import { loadAssets, type AssetBundle } from './game/assets/glbLoader';
@@ -6,6 +6,7 @@ import { useUiStore } from './game/store/uiStore';
 import { loadSave } from './game/sim/save';
 import { GameSession } from './game/GameSession';
 import { Hud } from './game/ui/Hud';
+import { TouchControls } from './game/ui/TouchControls';
 import { LoadingScreen, type Progress } from './game/ui/LoadingScreen';
 import { ErrorBoundary } from './game/ui/ErrorBoundary';
 import { SimProvider } from './game/rendering/SimContext';
@@ -16,8 +17,6 @@ type Boot =
   | { status: 'error'; message: string };
 
 function Game({ session, assetErrors }: { session: Simulation; assetErrors: string[] }) {
-  const gameRef = useRef<GameSession | null>(null);
-
   useEffect(() => {
     if (import.meta.env.DEV) {
       (window as unknown as Record<string, unknown>).__afterhours = {
@@ -26,14 +25,6 @@ function Game({ session, assetErrors }: { session: Simulation; assetErrors: stri
         },
       };
     }
-
-    const game = new GameSession(session);
-    gameRef.current = game;
-    game.start();
-    return () => {
-      game.dispose();
-      gameRef.current = null;
-    };
   }, [session]);
 
   return (
@@ -41,6 +32,7 @@ function Game({ session, assetErrors }: { session: Simulation; assetErrors: stri
       <div className="game-shell">
         <GameCanvas />
         <Hud assetErrors={assetErrors} />
+        <TouchControls />
       </div>
     </SimProvider>
   );

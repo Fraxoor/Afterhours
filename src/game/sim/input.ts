@@ -58,6 +58,26 @@ export class InputManager {
     };
   }
 
+  /** Programmatic equivalent of a key down (used by touch controls). */
+  press(code: string): void {
+    if (this.keys.has(code)) return;
+    this.keys.add(code);
+    if (code === 'KeyE') this.onInteract();
+    else if (code === 'Escape') this.onCancel();
+  }
+
+  release(code: string): void {
+    this.keys.delete(code);
+  }
+
+  interact(): void {
+    this.onInteract();
+  }
+
+  cancel(): void {
+    this.onCancel();
+  }
+
   dispose(): void {
     window.removeEventListener('keydown', this.keyDown);
     window.removeEventListener('keyup', this.keyUp);

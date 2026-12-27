@@ -3,23 +3,32 @@ import { TopBar } from './TopBar';
 import { useUiStore } from '../store/uiStore';
 import { StorePanel } from './StorePanel';
 import { DialogPanel } from './DialogPanel';
+import { useTouchDevice } from './useTouchDevice';
 
 function InteractionPrompt() {
   const snapshot = useUiStore((state) => state.snapshot);
   const prompt = snapshot?.prompt;
+  const touch = useTouchDevice();
 
   if (!prompt) return null;
 
   return (
     <div className="interaction-prompt" role="status">
-      <kbd>E</kbd>
-      <span>{prompt.label}</span>
+      {touch ? (
+        <span>Interact</span>
+      ) : (
+        <>
+          <kbd>E</kbd>
+          <span>{prompt.label}</span>
+        </>
+      )}
     </div>
   );
 }
 
 function Hint() {
   const snapshot = useUiStore((state) => state.snapshot);
+  const touch = useTouchDevice();
   const [dismissed, setDismissed] = useState(false);
 
   useEffect(() => {
@@ -29,9 +38,15 @@ function Hint() {
   if (dismissed) return null;
 
   return (
-    <div className="hint">
+    <div className={touch ? 'hint hint--touch' : 'hint'}>
       <span>
-        <kbd>WASD</kbd> / <kbd>Arrows</kbd> move · <kbd>E</kbd> interact · <kbd>Esc</kbd> close
+        {touch ? (
+          'Joystick to move · Interact to shop'
+        ) : (
+          <>
+            <kbd>WASD</kbd> / <kbd>Arrows</kbd> move · <kbd>E</kbd> interact · <kbd>Esc</kbd> close
+          </>
+        )}
       </span>
       <span className="hint-sub">Find the Corner Store on the south side of the plaza.</span>
     </div>

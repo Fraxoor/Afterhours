@@ -1,5 +1,6 @@
 import type { Simulation } from './sim/sim';
 import { InputManager } from './sim/input';
+import { setActiveInput, getActiveInput } from './sim/inputBridge';
 
 /**
  * Bridges the simulation to the browser frame loop. All input handling lives
@@ -14,6 +15,7 @@ export class GameSession {
   constructor(sim: Simulation) {
     this.sim = sim;
     this.input = new InputManager(() => sim.interact(), () => sim.closePanel());
+    setActiveInput(this.input);
   }
 
   start(): void {
@@ -33,5 +35,6 @@ export class GameSession {
     // (App) owns its lifetime and disposes it on real unmount.
     cancelAnimationFrame(this.raf);
     this.input.dispose();
+    if (getActiveInput() === this.input) setActiveInput(null);
   }
 }
