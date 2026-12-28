@@ -7,6 +7,11 @@ import { useUiStore } from '../store/uiStore';
 const CAMERA_OFFSET = new THREE.Vector3(26, 34, 26);
 const DEFAULT_VIEW_HEIGHT = 32;
 
+function isOrthographicCamera(camera: THREE.Camera): camera is THREE.OrthographicCamera {
+  // The flag works across duplicated three copies, unlike instanceof.
+  return (camera as THREE.OrthographicCamera).isOrthographicCamera === true;
+}
+
 /**
  * Orthographic isometric camera that smoothly follows the player and zooms with
  * the wheel. Projection is recomputed every frame so resizing and zooming stay
@@ -31,7 +36,10 @@ export function CameraRig() {
 
   useFrame((state, delta) => {
     const camera = state.camera;
-    if (!(camera instanceof THREE.OrthographicCamera)) return;
+    // Don't use instanceof here: the app can end up with more than one copy of
+    // three in the bundle, which would make this false and leave the camera at
+    // its default position (inside the world).
+    if (!isOrthographicCamera(camera)) return;
 
     if (!initialized.current) {
       focus.current.set(sim.playerPosition.x, 0, sim.playerPosition.z);
@@ -57,6 +65,18 @@ export function CameraRig() {
       focus.current.z + CAMERA_OFFSET.z,
     );
     camera.lookAt(focus.current.x, 0, focus.current.z);
+
+    if (import.meta.env.DEV) {
+      const projected = new THREE.Vector3(sim.playerPosition.x, 1, sim.playerPosition.z).project(camera);
+      (window as unknown as Record<string, unknown>).__playerScreen = {
+        x: Math.round((projected.x * 0.5 + 0.5) * size.width),
+        y: Math.round((-projected.y * 0.5 + 0.5) * size.height),
+        behind: projected.z > 1,
+        camera: camera.position.toArray().map((value) => Math.round(value * 10) / 10),
+      };
+      (window as unknown as Record<string, unknown>).__scene = state.scene;
+      (window as unknown as Record<string, unknown>).__camera = camera;
+    }
   });
 
   return null;

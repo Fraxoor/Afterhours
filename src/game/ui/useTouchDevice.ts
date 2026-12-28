@@ -14,11 +14,21 @@ export function useTouchDevice(): boolean {
     }
 
     const query = window.matchMedia('(pointer: coarse)');
-    const update = () => setTouch(query.matches || navigator.maxTouchPoints > 0);
+    const update = () =>
+      setTouch(
+        query.matches ||
+          navigator.maxTouchPoints > 0 ||
+          'ontouchstart' in window ||
+          window.innerWidth <= 900,
+      );
     update();
 
     query.addEventListener?.('change', update);
-    return () => query.removeEventListener?.('change', update);
+    window.addEventListener('resize', update);
+    return () => {
+      query.removeEventListener?.('change', update);
+      window.removeEventListener('resize', update);
+    };
   }, []);
 
   return touch;
