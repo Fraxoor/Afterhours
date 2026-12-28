@@ -118,11 +118,26 @@ describe('simulation vertical slice', () => {
     const { sim } = await createSim(snapshots);
 
     teleport(sim, 4, 34);
-    for (let i = 0; i < 120; i += 1) sim.step(1 / 60, { ...idleInput, up: true });
+    // up + right is world -z on the isometric camera's diagonal.
+    for (let i = 0; i < 120; i += 1) sim.step(1 / 60, { ...idleInput, up: true, right: true });
 
     const position = sim.playerPosition;
     expect(position.z).toBeLessThan(32);
     expect(position.z).toBeGreaterThan(30);
+
+    sim.dispose();
+  });
+
+  it('maps screen input onto the isometric diagonal', async () => {
+    const { sim } = await createSim();
+
+    teleport(sim, 12, 14);
+    for (let i = 0; i < 30; i += 1) sim.step(1 / 60, { ...idleInput, up: true });
+
+    const position = sim.playerPosition;
+    expect(position.x).toBeLessThan(12);
+    expect(position.z).toBeLessThan(14);
+    expect(Math.abs(12 - position.x - (14 - position.z))).toBeLessThan(0.5);
 
     sim.dispose();
   });

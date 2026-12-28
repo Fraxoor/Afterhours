@@ -4,6 +4,12 @@ import type { InputState } from './types';
 const WALK_SPEED = 6.2;
 const HALF_EXTENTS = { x: 0.32, y: 0.8, z: 0.32 };
 
+// The isometric camera sits on the +x/+z diagonal, so screen-right and
+// screen-up are diagonal in world space. Input is screen-relative; rotate it
+// before applying velocity or the controls feel rotated by 45 degrees.
+const SCREEN_RIGHT = { x: 1, z: -1 };
+const SCREEN_UP = { x: -1, z: -1 };
+
 /**
  * Player character: a dynamic box body driven by input velocity. Rapier resolves
  * collisions with walls, the fountain and the counter; the body never teleports
@@ -33,13 +39,19 @@ export class Player {
   }
 
   update(dt: number, input: InputState): void {
-    const ix = (input.right ? 1 : 0) - (input.left ? 1 : 0);
-    const iz = (input.down ? 1 : 0) - (input.up ? 1 : 0);
-    const length = Math.hypot(ix, iz);
+    let wx = 0;
+    let wz = 0;
+
+    if (input.right) { wx += SCREEN_RIGHT.x; wz += SCREEN_RIGHT.z; }
+    if (input.left) { wx -= SCREEN_RIGHT.x; wz -= SCREEN_RIGHT.z; }
+    if (input.up) { wx += SCREEN_UP.x; wz += SCREEN_UP.z; }
+    if (input.down) { wx -= SCREEN_UP.x; wz -= SCREEN_UP.z; }
+
+    const length = Math.hypot(wx, wz);
 
     if (length > 0.01) {
-      const nx = ix / length;
-      const nz = iz / length;
+      const nx = wx / length;
+      const nz = wz / length;
       this.body.setLinvel({ x: nx * WALK_SPEED, y: 0, z: nz * WALK_SPEED }, true);
       this.facing = Math.atan2(nx, nz);
       this.moving = true;

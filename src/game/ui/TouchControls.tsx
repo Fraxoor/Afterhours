@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { getActiveInput } from '../sim/inputBridge';
+import { useUiStore } from '../store/uiStore';
 import { useTouchDevice } from './useTouchDevice';
 
 const MOVE_KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD'] as const;
@@ -10,6 +11,7 @@ const MOVE_KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD'] as const;
  */
 export function TouchControls() {
   const touch = useTouchDevice();
+  const panel = useUiStore((state) => state.snapshot?.panel);
   const baseRef = useRef<HTMLDivElement>(null);
   const knobRef = useRef<HTMLDivElement>(null);
   const pointerId = useRef<number | null>(null);
@@ -62,7 +64,7 @@ export function TouchControls() {
     if (dx > max * 0.35) input.press('KeyD');
   };
 
-  if (!touch) return null;
+  if (!touch || panel) return null;
 
   return (
     <div className="touch-controls">
