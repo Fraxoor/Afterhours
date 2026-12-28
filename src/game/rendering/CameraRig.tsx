@@ -65,27 +65,6 @@ export function CameraRig() {
       focus.current.z + CAMERA_OFFSET.z,
     );
     camera.lookAt(focus.current.x, 0, focus.current.z);
-
-    const debug = import.meta.env.DEV || new URLSearchParams(window.location.search).has('debug');
-
-    if (debug) {
-      const project = (x: number, y: number, z: number) => {
-        const point = new THREE.Vector3(x, y, z).project(camera);
-        return {
-          x: Math.round((point.x * 0.5 + 0.5) * size.width),
-          y: Math.round((-point.y * 0.5 + 0.5) * size.height),
-          behind: point.z > 1,
-        };
-      };
-      (window as unknown as Record<string, unknown>).__scene = state.scene;
-      (window as unknown as Record<string, unknown>).__camera = camera;
-      (window as unknown as Record<string, unknown>).__debugProject = project;
-      (window as unknown as Record<string, unknown>).__playerScreen = project(
-        sim.playerPosition.x,
-        1,
-        sim.playerPosition.z,
-      );
-    }
   });
 
   return null;
