@@ -11,9 +11,10 @@ import { CameraRig } from './CameraRig';
 export function GameCanvas() {
   return (
     <Canvas
-        dpr={[1, 2]}
-        gl={{ antialias: true, powerPreference: 'high-performance' }}
-      >
+      orthographic
+      dpr={[1, 2]}
+      gl={{ antialias: true, powerPreference: 'high-performance' }}
+    >
         <color attach="background" args={['#bfd7e8']} />
         <fog attach="fog" args={['#bfd7e8', 55, 140]} />
         <Lighting />
